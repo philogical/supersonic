@@ -189,8 +189,14 @@ func (a *AudioCache) Shutdown() {
 	}
 }
 
+// pathForID returns the cache file path for a track. The ID comes from the
+// server, so it must not be able to name anything outside the cache directory.
 func (a *AudioCache) pathForID(id string) string {
-	return filepath.Join(a.baseCacheDir, id)
+	name := sanitizeFileName(id)
+	if name == "" || name == "." || name == ".." {
+		name = "_"
+	}
+	return filepath.Join(a.baseCacheDir, name)
 }
 
 func (a *AudioCache) deleteEntry(id string, e *cacheEntry) {
